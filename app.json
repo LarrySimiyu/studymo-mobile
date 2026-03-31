@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "BoilerplateMobile",
+    "slug": "boilerplate-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#111111"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourcompany.boilerplate",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#111111"
+      },
+      "package": "com.yourcompany.boilerplate",
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      "expo-camera",
+      "expo-av",
+      [
+        "expo-notifications",
+        {
+          "color": "#9747FF"
+        }
+      ]
+    ]
+  }
+}
