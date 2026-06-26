@@ -1,14 +1,42 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  backgroundPrimary: '#111111',
-  backgroundSecondary: '#1A1A1A',
-  accentPrimary: '#9747FF',
-  accentSecondary: '#7B2FBE',
-  textPrimary: '#FFFFFF',
-  textSecondary: '#A0A0A0',
-  success: '#4CAF50',
-  error: '#FF5252',
+  // Backgrounds
+  backgroundPrimary: '#0E0E17',
+  backgroundSecondary: '#181922',
+  backgroundInput: '#1E2028',
+  backgroundHover: '#22242E',
+
+  // Borders
+  border: '#1E2028',
+  borderMd: '#2A2D3A',
+
+  // Brand (orange)
+  brand: '#FF6500',
+  brandSubtle: 'rgba(255, 101, 0, 0.12)',
+  brandBorder: 'rgba(255, 101, 0, 0.35)',
+
+  // Text
+  textPrimary: '#F0F0F8',
+  textSecondary: '#92949E',
+  textTertiary: '#52526A',
+
+  // Semantic
+  success: '#22C55E',
+  successSubtle: 'rgba(34, 197, 94, 0.12)',
+  successBorder: 'rgba(34, 197, 94, 0.35)',
+
+  error: '#EF4444',
+  errorSubtle: 'rgba(239, 68, 68, 0.12)',
+  errorBorder: 'rgba(239, 68, 68, 0.35)',
+
+  warning: '#F59E0B',
+  warningSubtle: 'rgba(245, 158, 11, 0.12)',
+  warningBorder: 'rgba(245, 158, 11, 0.35)',
+
+  // Legacy aliases (keep for existing code)
+  accentPrimary: '#FF6500',
+  accentSecondary: 'rgba(255, 101, 0, 0.12)',
 } as const;
 
 export const spacing = {
@@ -37,7 +65,6 @@ export const borderRadius = {
   full: 9999,
 } as const;
 
-// Reusable base styles that many components need
 export const baseStyles = StyleSheet.create({
   screenContainer: {
     flex: 1,

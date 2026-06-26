@@ -1,13 +1,19 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text } from 'react-native';
+import { Home, FileText, Zap, Sparkles, User } from 'lucide-react-native';
 import { HomeScreen } from '../screens/home/HomeScreen';
-import { PaywallScreen } from '../screens/paywall/PaywallScreen';
+import { NotesStack } from './NotesStack';
+import { StudyStack } from './StudyStack';
+import { TutorStack } from './TutorStack';
+import { ProfileScreen } from '../screens/profile/ProfileScreen';
 import { colors, fontSize } from '../theme';
 
 export type AppTabsParamList = {
   Home: undefined;
-  Upgrade: undefined;
+  Notes: undefined;
+  Study: undefined;
+  Tutor: undefined;
+  Profile: undefined;
 };
 
 const Tab = createBottomTabNavigator<AppTabsParamList>();
@@ -19,10 +25,11 @@ export function AppTabs() {
         headerShown: false,
         tabBarStyle: {
           backgroundColor: colors.backgroundSecondary,
-          borderTopColor: '#2A2A2A',
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
         },
-        tabBarActiveTintColor: colors.accentPrimary,
-        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarActiveTintColor: colors.brand,
+        tabBarInactiveTintColor: colors.textTertiary,
         tabBarLabelStyle: {
           fontSize: fontSize.xs,
           fontWeight: '500',
@@ -33,18 +40,35 @@ export function AppTabs() {
         name="Home"
         component={HomeScreen}
         options={{
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>⌂</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
         }}
       />
       <Tab.Screen
-        name="Upgrade"
-        component={PaywallScreen}
+        name="Notes"
+        component={NotesStack}
         options={{
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>✦</Text>
-          ),
+          tabBarIcon: ({ color, size }) => <FileText color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Study"
+        component={StudyStack}
+        options={{
+          tabBarIcon: ({ color, size }) => <Zap color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Tutor"
+        component={TutorStack}
+        options={{
+          tabBarIcon: ({ color, size }) => <Sparkles color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />
     </Tab.Navigator>

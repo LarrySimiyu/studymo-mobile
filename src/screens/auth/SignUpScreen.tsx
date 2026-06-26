@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../services/firebase';
 import { AuthStackParamList } from '../../navigation/AuthStack';
 import { AppButton } from '../../components/AppButton';
@@ -29,7 +30,7 @@ export function SignUpScreen({ navigation }: Props) {
     setError(null);
     setLoading(true);
     try {
-      await auth().createUserWithEmailAndPassword(email, password);
+      await createUserWithEmailAndPassword(auth, email, password);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign up failed';
       setError(message);

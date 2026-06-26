@@ -17,7 +17,7 @@ export function AuthStack() {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#111111' },
+        contentStyle: { backgroundColor: '#0E0E17' },
         animation: 'slide_from_right',
       }}
     >

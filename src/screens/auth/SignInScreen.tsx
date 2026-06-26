@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../services/firebase';
 import { AuthStackParamList } from '../../navigation/AuthStack';
 import { AppButton } from '../../components/AppButton';
@@ -29,7 +30,7 @@ export function SignInScreen({ navigation }: Props) {
     setError(null);
     setLoading(true);
     try {
-      await auth().signInWithEmailAndPassword(email, password);
+      await signInWithEmailAndPassword(auth, email, password);
       // RootNavigator will automatically switch to AppTabs on auth state change
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign in failed';

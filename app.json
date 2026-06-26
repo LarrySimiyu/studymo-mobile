@@ -1,35 +1,41 @@
 {
   "expo": {
-    "name": "BoilerplateMobile",
-    "slug": "boilerplate-mobile",
+    "name": "StudyMo",
+    "slug": "studymo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "splash": {
       "resizeMode": "contain",
-      "backgroundColor": "#111111"
+      "backgroundColor": "#0E0E17"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.yourcompany.boilerplate",
+      "bundleIdentifier": "com.studymo.app",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#111111"
+        "backgroundColor": "#0E0E17"
       },
-      "package": "com.yourcompany.boilerplate",
+      "package": "com.studymo.app",
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [
-      "@react-native-firebase/app",
+      "@react-native-google-signin/google-signin",
+      "expo-apple-authentication",
       "expo-camera",
-      "expo-av",
       [
         "expo-notifications",
         {
-          "color": "#9747FF"
+          "color": "#FF6500"
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
         }
       ]
     ]

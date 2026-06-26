@@ -40,7 +40,7 @@ export function AppButton({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'outline' ? colors.textPrimary : colors.backgroundPrimary}
+          color={variant === 'outline' || variant === 'secondary' ? colors.textPrimary : '#fff'}
           size="small"
         />
       ) : (
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   primary: {
-    backgroundColor: colors.textPrimary,
+    backgroundColor: colors.brand,
   },
   secondary: {
     backgroundColor: colors.backgroundSecondary,
@@ -75,13 +75,13 @@ const styles = StyleSheet.create({
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.textSecondary,
+    borderColor: colors.borderMd,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
   label: {
-    color: colors.backgroundPrimary,
+    color: '#fff',
     fontSize: fontSize.md,
     fontWeight: '600',
   },

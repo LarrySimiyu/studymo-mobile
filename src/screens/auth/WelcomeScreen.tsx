@@ -13,10 +13,10 @@ export function WelcomeScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.logo}>✦</Text>
-        <Text style={styles.title}>Your App Name</Text>
+        <Text style={styles.logo}>studymo</Text>
+        <Text style={styles.title}>Study smarter,{'\n'}not harder</Text>
         <Text style={styles.subtitle}>
-          A short, compelling description of what your app does.
+          Upload your notes, textbooks, and lectures. Get AI-generated flashcards, quizzes, and a personal tutor — instantly.
         </Text>
       </View>
 
@@ -49,9 +49,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    fontSize: 64,
-    color: colors.accentPrimary,
-    marginBottom: spacing.xl,
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+    color: colors.brand,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    marginBottom: spacing.xxl,
   },
   title: {
     fontSize: fontSize.xxl,
@@ -59,6 +62,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.md,
+    lineHeight: fontSize.xxl * 1.2,
   },
   subtitle: {
     fontSize: fontSize.md,

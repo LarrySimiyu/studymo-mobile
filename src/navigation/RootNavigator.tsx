@@ -14,34 +14,33 @@ export function RootNavigator() {
   const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Check if onboarding has been completed before
     AsyncStorage.getItem(ONBOARDING_COMPLETE_KEY).then((value) => {
       setOnboardingComplete(value === 'true');
     });
   }, []);
 
   useEffect(() => {
-    // Initialize RevenueCat with the Firebase user ID for cross-platform sync
     if (user) {
       initRevenueCat(user.uid);
     }
   }, [user]);
 
-  // Show spinner while checking auth state and onboarding status
   if (loading || onboardingComplete === null) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.backgroundPrimary }}>
-        <ActivityIndicator color={colors.accentPrimary} size="large" />
+        <ActivityIndicator color={colors.brand} size="large" />
       </View>
     );
   }
 
   return (
     <NavigationContainer>
-      {!user ? (
-        <AuthStack />
-      ) : !onboardingComplete ? (
+      {/* Onboarding is always shown first — auth is the last step inside it */}
+      {!onboardingComplete ? (
         <OnboardingScreen onFinish={() => setOnboardingComplete(true)} />
+      ) : !user ? (
+        // Fallback: onboarding done but somehow not authenticated
+        <AuthStack />
       ) : (
         <AppTabs />
       )}

@@ -7,22 +7,21 @@ export type ApiResponse<T> = {
   error: string | null;
 };
 
-/**
- * Core fetch wrapper — attaches Firebase Bearer token to every request.
- */
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const token = await getIdToken();
+  return { Authorization: `Bearer ${token}` };
+}
+
 async function request<T>(
   method: string,
   path: string,
   body?: unknown
 ): Promise<ApiResponse<T>> {
   try {
-    const token = await getIdToken();
+    const headers = await getAuthHeaders();
     const response = await fetch(`${API_URL}${path}`, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
@@ -34,8 +33,28 @@ async function request<T>(
     const data = (await response.json()) as T;
     return { data, error: null };
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'An unknown error occurred';
-    return { data: null, error: message };
+    return { data: null, error: err instanceof Error ? err.message : 'Unknown error' };
+  }
+}
+
+async function postForm<T>(path: string, formData: FormData): Promise<ApiResponse<T>> {
+  try {
+    const headers = await getAuthHeaders();
+    const response = await fetch(`${API_URL}${path}`, {
+      method: 'POST',
+      headers, // No Content-Type — let fetch set multipart boundary automatically
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = (await response.json().catch(() => ({}))) as { error?: string };
+      return { data: null, error: errorData.error ?? `HTTP ${response.status}` };
+    }
+
+    const data = (await response.json()) as T;
+    return { data, error: null };
+  } catch (err) {
+    return { data: null, error: err instanceof Error ? err.message : 'Unknown error' };
   }
 }
 
@@ -45,4 +64,5 @@ export const api = {
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),
+  postForm: <T>(path: string, formData: FormData) => postForm<T>(path, formData),
 };

@@ -14,11 +14,12 @@ import { AppButton } from '../../components/AppButton';
 import { colors, spacing, fontSize, borderRadius } from '../../theme';
 
 const FEATURES = [
-  'Unlimited AI requests',
-  'Priority support',
-  'Advanced analytics',
-  'Custom integrations',
-  'Export & API access',
+  'Unlimited document uploads',
+  'AI notes, flashcards & quizzes',
+  'Practice exams with AI grading',
+  'Personal AI tutor (24/7)',
+  'AI study plans & weak topic tracking',
+  'AI-generated podcast lectures',
 ];
 
 export function PaywallScreen() {

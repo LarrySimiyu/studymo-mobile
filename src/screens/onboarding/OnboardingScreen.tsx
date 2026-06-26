@@ -1,149 +1,208 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { colors, spacing, fontSize } from '../../theme';
-import { AppButton } from '../../components/AppButton';
+import { OnboardingData, ONBOARDING_STORAGE_KEY, requiresGpa } from './types';
+import { StepGradeLevel } from './steps/StepGradeLevel';
+import { StepGpa } from './steps/StepGpa';
+import { StepGoalGpa } from './steps/StepGoalGpa';
+import { StepSubjects } from './steps/StepSubjects';
+import { StepLearningStyle } from './steps/StepLearningStyle';
+import { StepStruggles } from './steps/StepStruggles';
+import { StepMainGoal } from './steps/StepMainGoal';
+import { StepAuth } from './steps/StepAuth';
+import { api } from '../../services/api';
 
 export const ONBOARDING_COMPLETE_KEY = '@onboarding_complete';
 
-interface OnboardingScreenProps {
+interface Props {
   onFinish: () => void;
 }
 
-const STEPS = [
-  {
-    title: 'Welcome to Your App',
-    description: 'Discover how AI can transform the way you work every day.',
-    icon: '✦',
-  },
-  {
-    title: 'Powerful AI Tools',
-    description: 'Access Claude-powered features built to help you move faster.',
-    icon: '⚡',
-  },
-  {
-    title: 'Get Started Today',
-    description: 'Join thousands of users already saving hours every week.',
-    icon: '🚀',
-  },
+const DEFAULT_DATA: OnboardingData = {
+  gradeLevel: null,
+  gpa: 3.2,
+  goalGpa: 3.2,
+  subjects: [],
+  learningStyle: null,
+  struggles: [],
+  mainGoal: null,
+};
+
+/**
+ * Step indices (0-based internally).
+ * Steps 1 and 2 (GPA + Goal GPA) are conditionally skipped
+ * for grad / self_learner / other grade levels.
+ */
+type StepKey =
+  | 'gradeLevel'
+  | 'gpa'
+  | 'goalGpa'
+  | 'subjects'
+  | 'learningStyle'
+  | 'struggles'
+  | 'mainGoal'
+  | 'auth';
+
+const ALL_STEPS: StepKey[] = [
+  'gradeLevel',
+  'gpa',
+  'goalGpa',
+  'subjects',
+  'learningStyle',
+  'struggles',
+  'mainGoal',
+  'auth',
 ];
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+function getSteps(gradeLevel: string | null): StepKey[] {
+  if (!requiresGpa(gradeLevel)) {
+    return ALL_STEPS.filter((s) => s !== 'gpa' && s !== 'goalGpa');
+  }
+  return ALL_STEPS;
+}
 
-export function OnboardingScreen({ onFinish }: OnboardingScreenProps) {
-  const [step, setStep] = useState(0);
+async function saveProgress(data: OnboardingData) {
+  await AsyncStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(data));
+}
 
-  async function handleFinish() {
-    // Mark onboarding as completed so it never shows again
-    await AsyncStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');
+async function syncProfile(data: OnboardingData) {
+  await api.post('/profile/sync', {
+    gradeLevel: data.gradeLevel,
+    subjects: data.subjects,
+    learningStyle: data.learningStyle,
+    struggles: data.struggles,
+    mainGoal: data.mainGoal,
+    gpa: data.gpa,
+    goalGpa: data.goalGpa,
+    hoursPerWeek: 10,
+    completedSteps: [],
+  });
+}
+
+export function OnboardingScreen({ onFinish }: Props) {
+  const [data, setData] = useState<OnboardingData>(DEFAULT_DATA);
+  const [stepIndex, setStepIndex] = useState(0);
+
+  const steps = getSteps(data.gradeLevel);
+  const currentStep = steps[stepIndex]!;
+  const totalSteps = steps.length;
+  // Display step number is 1-based
+  const displayStep = stepIndex + 1;
+
+  function update(patch: Partial<OnboardingData>) {
+    const next = { ...data, ...patch };
+    setData(next);
+    saveProgress(next);
+  }
+
+  function goNext() {
+    setStepIndex((i) => i + 1);
+  }
+
+  function goBack() {
+    setStepIndex((i) => Math.max(0, i - 1));
+  }
+
+  async function handleAuthSuccess() {
+    // Sync collected profile data to API, then mark onboarding done
+    try {
+      await syncProfile(data);
+    } catch {
+      // Non-fatal — user is authed, don't block them
+    }
+    await AsyncStorage.multiSet([
+      [ONBOARDING_COMPLETE_KEY, 'true'],
+    ]);
+    await AsyncStorage.removeItem(ONBOARDING_STORAGE_KEY);
     onFinish();
   }
 
-  function handleNext() {
-    if (step < STEPS.length - 1) {
-      setStep(step + 1);
-    } else {
-      handleFinish();
-    }
+  switch (currentStep) {
+    case 'gradeLevel':
+      return (
+        <StepGradeLevel
+          value={data.gradeLevel}
+          onNext={(gradeLevel) => {
+            update({ gradeLevel });
+            goNext();
+          }}
+        />
+      );
+
+    case 'gpa':
+      return (
+        <StepGpa
+          value={data.gpa}
+          onNext={(gpa) => { update({ gpa }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'goalGpa':
+      return (
+        <StepGoalGpa
+          value={data.goalGpa}
+          currentGpa={data.gpa}
+          onNext={(goalGpa) => { update({ goalGpa }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'subjects':
+      return (
+        <StepSubjects
+          value={data.subjects}
+          onNext={(subjects) => { update({ subjects }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'learningStyle':
+      return (
+        <StepLearningStyle
+          value={data.learningStyle}
+          onNext={(learningStyle) => { update({ learningStyle }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'struggles':
+      return (
+        <StepStruggles
+          value={data.struggles}
+          onNext={(struggles) => { update({ struggles }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'mainGoal':
+      return (
+        <StepMainGoal
+          value={data.mainGoal}
+          onNext={(mainGoal) => { update({ mainGoal }); goNext(); }}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
+
+    case 'auth':
+      return (
+        <StepAuth
+          onSuccess={handleAuthSuccess}
+          onBack={goBack}
+          stepIndex={displayStep}
+          totalSteps={totalSteps}
+        />
+      );
   }
-
-  const current = STEPS[step]!;
-
-  return (
-    <View style={styles.container}>
-      {/* Skip button */}
-      <TouchableOpacity style={styles.skip} onPress={handleFinish}>
-        <Text style={styles.skipText}>Skip</Text>
-      </TouchableOpacity>
-
-      {/* Content */}
-      <View style={styles.content}>
-        <Text style={styles.icon}>{current.icon}</Text>
-        <Text style={styles.title}>{current.title}</Text>
-        <Text style={styles.description}>{current.description}</Text>
-      </View>
-
-      {/* Progress dots */}
-      <View style={styles.dots}>
-        {STEPS.map((_, i) => (
-          <View
-            key={i}
-            style={[styles.dot, i === step && styles.dotActive]}
-          />
-        ))}
-      </View>
-
-      {/* Continue button */}
-      <AppButton
-        title={step === STEPS.length - 1 ? 'Get Started' : 'Continue'}
-        onPress={handleNext}
-        style={styles.button}
-      />
-    </View>
-  );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.backgroundPrimary,
-    padding: spacing.lg,
-  },
-  skip: {
-    alignSelf: 'flex-end',
-    paddingVertical: spacing.sm,
-  },
-  skipText: {
-    color: colors.textSecondary,
-    fontSize: fontSize.md,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  icon: {
-    fontSize: 72,
-    color: colors.accentPrimary,
-    marginBottom: spacing.xl,
-  },
-  title: {
-    fontSize: fontSize.xl,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  description: {
-    fontSize: fontSize.md,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: fontSize.md * 1.6,
-  },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.xl,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.textSecondary,
-  },
-  dotActive: {
-    backgroundColor: colors.accentPrimary,
-    width: 24,
-  },
-  button: {
-    marginBottom: spacing.lg,
-  },
-});
