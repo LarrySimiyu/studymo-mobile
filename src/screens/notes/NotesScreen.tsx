@@ -17,6 +17,7 @@ import { documentsService, tagsService } from '../../services/documents';
 import { Document, Tag } from '../../types';
 import { UploadSheet } from './UploadSheet';
 import { colors, spacing, fontSize, borderRadius } from '../../theme';
+import { tagColor, tagTint } from '../../utils/tagColor';
 import { Search, Plus, FileText, Music, Mic, Video } from 'lucide-react-native';
 
 type Props = {
@@ -120,8 +121,8 @@ export function NotesScreen({ navigation }: Props) {
         {item.tags && item.tags.length > 0 && (
           <View style={styles.tags}>
             {item.tags.slice(0, 3).map((dt) => (
-              <View key={dt.tagId} style={[styles.tag, { backgroundColor: (dt.tag.color ?? colors.brand) + '26' }]}>
-                <Text style={[styles.tagText, { color: dt.tag.color ?? colors.brand }]}>
+              <View key={dt.tagId} style={[styles.tag, { backgroundColor: tagTint(dt.tag.color) }]}>
+                <Text style={[styles.tagText, { color: tagColor(dt.tag.color) }]}>
                   {dt.tag.name}
                 </Text>
               </View>
